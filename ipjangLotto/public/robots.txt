@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://sajulotto.web.app/sitemap.xml
