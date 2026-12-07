@@ -1,0 +1,10 @@
+.env
+.env.*
+*.log
+logs/
+chrome-profiles/
+screenshots/
+data/
+/db/build/
+
+.idea/
