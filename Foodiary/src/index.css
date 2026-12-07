@@ -1,13 +1,14 @@
 @import "tailwindcss";
+@config "../tailwind.config.js";
 
 :root {
-  font-family: Inter, system-ui, Avenir, Helvetica, Arial, sans-serif;
+  font-family: 'Nanum Pen Script', cursive, system-ui, sans-serif;
   line-height: 1.5;
   font-weight: 400;
 
   color-scheme: light dark;
-  color: rgba(255, 255, 255, 0.87);
-  background-color: #242424;
+  color: #2d2d2d;
+  background-color: #fdfbf7;
 
   font-synthesis: none;
   text-rendering: optimizeLegibility;
@@ -17,8 +18,46 @@
 
 body {
   margin: 0;
-  display: flex;
-  place-items: center;
   min-width: 320px;
   min-height: 100vh;
+  @apply bg-paper-200 dark:bg-blackboard-light text-pencil;
+}
+
+#root {
+  width: 100%;
+  min-height: 100vh;
+  display: flex;
+  justify-content: center;
+}
+
+/* Dark Mode (Blackboard) Overrides */
+@media (prefers-color-scheme: dark) {
+  :root {
+    color: #e0e0e0;
+    background-color: #2b2b2b;
+  }
+  
+  body {
+    @apply bg-blackboard text-chalk;
+    background-image: none; /* No paper pattern on blackboard */
+  }
+}
+
+/* Scrollbar Styling */
+::-webkit-scrollbar {
+  width: 8px;
+}
+
+::-webkit-scrollbar-track {
+  @apply bg-transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  @apply bg-pencil-light/30 rounded-full;
+}
+
+@media (prefers-color-scheme: dark) {
+  ::-webkit-scrollbar-thumb {
+    @apply bg-chalk/30;
+  }
 }

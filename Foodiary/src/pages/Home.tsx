@@ -9,97 +9,100 @@ const Home: React.FC = () => {
     db.entries.orderBy('visitDate').reverse().toArray()
   );
 
-  const handleDelete = async (id: string, e: React.MouseEvent) => {
+  const handleDelete = async (id: number, e: React.MouseEvent) => {
     e.preventDefault(); // 링크 이동 방지
-    if (window.confirm('이 맛있는 기억을 정말 삭제할까요?')) {
-      await db.deleteEntry(id);
+    if (window.confirm('이 맛있는 기억을 정말 지울까요?')) {
+      await db.entries.delete(id);
     }
   };
 
   return (
-    <div className="p-4 bg-gray-50 dark:bg-gray-900 min-h-full pb-24">
-      <div className="flex justify-between items-end mb-8 pt-4">
+    <div className="p-4 min-h-full pb-24 font-sketch">
+      <div className="flex justify-between items-end mb-8 pt-4 border-b-2 border-pencil/20 dark:border-chalk/20 pb-2">
         <div>
-          <h1 className="text-3xl font-black tracking-tight text-gray-900 dark:text-white">나의 맛집 일기</h1>
-          <p className="text-gray-500 dark:text-gray-400 mt-1 font-medium">총 {entries?.length || 0}개의 기록</p>
+          <h1 className="text-5xl font-bold text-pencil dark:text-chalk transform -rotate-1">My Food Diary</h1>
+          <p className="text-2xl text-pencil-light dark:text-chalk-dim mt-1 ml-1">총 {entries?.length || 0}개의 추억</p>
         </div>
         <Link 
           to="/write" 
-          className="bg-orange-500 text-white w-12 h-12 rounded-2xl flex items-center justify-center text-2xl shadow-lg shadow-orange-200 dark:shadow-none hover:bg-orange-600 transition transform hover:scale-105 active:scale-95"
+          className="bg-highlight-orange text-white w-12 h-12 rounded-full border-2 border-pencil dark:border-chalk flex items-center justify-center text-3xl shadow-sketch hover:shadow-sketch-hover active:shadow-sketch-active transition-all transform hover:-rotate-12"
         >
           +
         </Link>
       </div>
 
-      <div className="grid gap-6">
+      <div className="grid gap-8">
         {entries?.map((entry) => (
           <div 
             key={entry.id} 
-            className="group bg-white dark:bg-gray-800 rounded-3xl overflow-hidden shadow-sm border border-gray-100 dark:border-gray-700 hover:shadow-xl transition-all duration-300"
+            className="group relative bg-white dark:bg-blackboard-light p-3 pb-8 shadow-sketch dark:shadow-sketch-white border-2 border-pencil dark:border-chalk transform transition-all duration-300 hover:-translate-y-1 hover:rotate-1"
           >
-            {/* 카드 상단 이미지 영역 */}
-            <div className="relative aspect-[16/10] overflow-hidden bg-gray-200 dark:bg-gray-700">
+            {/* Tape effect */}
+            <div className="absolute -top-3 left-1/2 -translate-x-1/2 w-32 h-8 bg-paper-200/80 dark:bg-gray-700/50 border border-white/40 shadow-sm rotate-1 z-10"></div>
+
+            {/* Polaroid Image Area */}
+            <div className="relative aspect-[4/3] bg-paper-100 dark:bg-blackboard border-2 border-pencil dark:border-chalk mb-4 overflow-hidden">
               {entry.photo ? (
                 <img 
                   src={entry.photo} 
                   alt={entry.restaurantName} 
-                  className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-110"
+                  className="w-full h-full object-cover sepia-[.3] contrast-125"
                 />
               ) : (
-                <div className="w-full h-full flex items-center justify-center text-4xl">
+                <div className="w-full h-full flex items-center justify-center text-6xl text-pencil/20 dark:text-chalk/20 bg-paper-pattern">
                   🍽️
                 </div>
               )}
-              <div className="absolute top-3 right-3 flex gap-2">
-                <button 
-                  onClick={(e) => handleDelete(entry.id, e)}
-                  className="w-8 h-8 rounded-full bg-white/20 backdrop-blur-md flex items-center justify-center text-white hover:bg-red-500 transition-colors"
-                >
-                  <span className="text-xs">✕</span>
-                </button>
-              </div>
-              <div className="absolute bottom-0 left-0 right-0 p-4 bg-gradient-to-t from-black/60 to-transparent text-white">
-                <div className="flex items-center gap-1 text-orange-400">
-                  {Array.from({ length: 5 }).map((_, i) => (
-                    <span key={i} className={i < entry.rating ? 'opacity-100' : 'opacity-30'}>★</span>
-                  ))}
-                </div>
-              </div>
+              
+              <button 
+                onClick={(e) => entry.id && handleDelete(entry.id, e)}
+                className="absolute top-2 right-2 w-8 h-8 rounded-full bg-white dark:bg-blackboard border-2 border-pencil dark:border-chalk flex items-center justify-center text-highlight-red hover:bg-highlight-red hover:text-white transition-colors z-20"
+              >
+                <span className="text-xl font-bold">X</span>
+              </button>
             </div>
 
-            {/* 카드 하단 정보 영역 */}
-            <div className="p-5">
-              <div className="flex justify-between items-start mb-2">
-                <h2 className="text-xl font-bold text-gray-900 dark:text-white group-hover:text-orange-500 transition-colors">
+            {/* Handwritten Content */}
+            <div className="px-2">
+              <div className="flex justify-between items-start mb-2 border-b border-pencil/20 dark:border-chalk/20 border-dashed pb-2">
+                <h2 className="text-3xl font-bold text-pencil dark:text-chalk">
                   {entry.restaurantName}
                 </h2>
-                <span className="text-xs font-bold text-gray-400 bg-gray-100 dark:bg-gray-700 px-2 py-1 rounded-md">
+                <span className="text-xl text-pencil-light dark:text-chalk-dim transform rotate-2">
                   {entry.visitDate}
                 </span>
               </div>
-              <p className="text-gray-600 dark:text-gray-300 font-medium leading-relaxed">
+              
+              <div className="flex items-center gap-1 text-highlight-orange mb-3 text-2xl">
+                {Array.from({ length: 5 }).map((_, i) => (
+                  <span key={i} className={i < (entry.rating || 0) ? 'opacity-100' : 'opacity-20'}>★</span>
+                ))}
+              </div>
+
+              <p className="text-2xl text-pencil dark:text-chalk leading-relaxed whitespace-pre-wrap">
                 "{entry.note}"
               </p>
               
               {entry.latitude && (
-                <div className="mt-4 flex items-center gap-1 text-[10px] text-gray-400 font-bold uppercase tracking-widest">
-                  <span className="text-orange-500 text-xs">📍</span> NEARBY LOCATION
+                <div className="mt-4 flex items-center gap-2 text-pencil-light dark:text-chalk-dim">
+                  <span className="text-highlight-red animate-bounce">📍</span>
+                  <span className="text-lg">Location Saved</span>
                 </div>
               )}
             </div>
           </div>
         ))}
 
-        {/* 데이터가 없을 때 표시할 화면 */}
+        {/* Empty State */}
         {entries && entries.length === 0 && (
-          <div className="text-center py-32">
-            <div className="text-6xl mb-6">🏜️</div>
-            <p className="text-gray-400 font-bold mb-6 italic">아직 기록된 맛집이 없어요.</p>
+          <div className="text-center py-24 border-4 border-dashed border-pencil/30 dark:border-chalk/30 rounded-3xl m-4">
+            <div className="text-8xl mb-4 opacity-50">📝</div>
+            <p className="text-3xl text-pencil dark:text-chalk mb-6">아직 일기가 비어있어요.</p>
             <Link 
               to="/write" 
-              className="inline-block px-8 py-4 bg-orange-100 dark:bg-gray-800 text-orange-600 dark:text-orange-400 font-black rounded-2xl hover:bg-orange-200 transition"
+              className="inline-block px-8 py-3 bg-paper-100 dark:bg-blackboard border-2 border-pencil dark:border-chalk rounded-full text-2xl text-pencil dark:text-chalk hover:bg-highlight-orange hover:text-white hover:border-transparent transition-all shadow-sketch active:shadow-none active:translate-x-1 active:translate-y-1"
             >
-              첫 일기 쓰러 가기 ➔
+              첫 기록 남기기 ✏️
             </Link>
           </div>
         )}

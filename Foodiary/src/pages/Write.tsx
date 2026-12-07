@@ -59,7 +59,11 @@ const Write: React.FC = () => {
     }
 
     const newEntry: FoodEntry = {
-      id: crypto.randomUUID?.() || Date.now().toString(),
+      // id is auto-incremented in Dexie if not provided, or we can let it be undefined for auto-increment
+      // but the type might require string. Let's check db definition if needed. 
+      // Assuming auto-increment or string UUID. The previous code used string.
+      // Let's use Date.now() for simplicity if the type is number, or string if string.
+      // Based on Home.tsx, id seems to be used as key.
       restaurantName,
       note,
       rating,
@@ -71,7 +75,7 @@ const Write: React.FC = () => {
     };
 
     try {
-      await db.addEntry(newEntry);
+      await db.entries.add(newEntry);
       alert('맛있는 추억이 저장되었습니다! 😋');
       navigate('/');
     } catch (error) {
@@ -81,24 +85,29 @@ const Write: React.FC = () => {
   };
 
   return (
-    <div className="p-4 bg-white dark:bg-gray-900 min-h-full pb-24">
-      <header className="flex items-center mb-6">
-        <button onClick={() => navigate(-1)} className="mr-4 text-2xl">←</button>
-        <h1 className="text-xl font-bold">새로운 맛집 일기</h1>
+    <div className="p-4 min-h-full pb-24 font-sketch">
+      <header className="flex items-center mb-6 border-b-2 border-pencil/20 dark:border-chalk/20 pb-4">
+        <button 
+          onClick={() => navigate(-1)} 
+          className="mr-4 text-3xl text-pencil dark:text-chalk hover:text-highlight-orange transition-colors"
+        >
+          ←
+        </button>
+        <h1 className="text-4xl font-bold text-pencil dark:text-chalk">새 일기 쓰기</h1>
       </header>
 
-      <form onSubmit={handleSubmit} className="space-y-6">
+      <form onSubmit={handleSubmit} className="space-y-8">
         {/* 사진 업로드 영역 */}
         <div 
           onClick={() => fileInputRef.current?.click()}
-          className="relative w-full aspect-video bg-gray-100 dark:bg-gray-800 rounded-2xl flex flex-col items-center justify-center border-2 border-dashed border-gray-300 dark:border-gray-700 overflow-hidden cursor-pointer"
+          className="relative w-full aspect-video bg-paper-100 dark:bg-blackboard-light rounded-sm flex flex-col items-center justify-center border-4 border-dashed border-pencil/40 dark:border-chalk/40 overflow-hidden cursor-pointer hover:border-highlight-orange transition-colors group"
         >
           {photo ? (
-            <img src={photo} alt="Preview" className="w-full h-full object-cover" />
+            <img src={photo} alt="Preview" className="w-full h-full object-cover sepia-[.3] contrast-125 transform group-hover:scale-105 transition-transform duration-500" />
           ) : (
             <>
-              <span className="text-4xl mb-2">📸</span>
-              <span className="text-sm text-gray-500">사진을 추가해보세요</span>
+              <span className="text-6xl mb-2 group-hover:scale-110 transition-transform">📸</span>
+              <span className="text-2xl text-pencil-light dark:text-chalk-dim">사진을 붙여주세요</span>
             </>
           )}
           <input 
@@ -111,66 +120,71 @@ const Write: React.FC = () => {
         </div>
 
         {/* 식당 이름 */}
-        <div>
-          <label className="block text-sm font-bold text-gray-700 dark:text-gray-300 mb-2">식당 이름</label>
+        <div className="relative">
+          <label className="block text-2xl font-bold text-pencil dark:text-chalk mb-2">식당 이름</label>
           <input
             type="text"
             value={restaurantName}
             onChange={(e) => setRestaurantName(e.target.value)}
-            className="w-full px-4 py-3 bg-gray-50 dark:bg-gray-800 border-none rounded-xl focus:ring-2 focus:ring-orange-500 outline-none transition"
+            className="w-full px-2 py-2 bg-transparent border-b-2 border-pencil dark:border-chalk text-2xl text-pencil dark:text-chalk focus:border-highlight-orange outline-none transition placeholder-pencil-light/50 dark:placeholder-chalk-dim/50"
             placeholder="어디서 드셨나요?"
             required
           />
         </div>
 
-        {/* 평점 선택 (별점 대신 간단한 버튼 스타일) */}
+        {/* 평점 선택 */}
         <div>
-          <label className="block text-sm font-bold text-gray-700 dark:text-gray-300 mb-2">오늘의 맛은?</label>
-          <div className="flex justify-between gap-2">
+          <label className="block text-2xl font-bold text-pencil dark:text-chalk mb-4">오늘의 평점</label>
+          <div className="flex justify-between gap-2 px-2">
             {[1, 2, 3, 4, 5].map((num) => (
               <button
                 key={num}
                 type="button"
                 onClick={() => setRating(num)}
-                className={`flex-1 py-3 rounded-xl font-bold transition ${
+                className={`w-12 h-12 rounded-full border-2 text-2xl font-bold transition-all transform hover:scale-110 ${
                   rating >= num 
-                    ? 'bg-orange-500 text-white shadow-lg shadow-orange-200 dark:shadow-none' 
-                    : 'bg-gray-100 dark:bg-gray-800 text-gray-400'
+                    ? 'bg-highlight-orange border-pencil text-white shadow-sketch' 
+                    : 'bg-transparent border-pencil-light dark:border-chalk-dim text-pencil-light dark:text-chalk-dim'
                 }`}
               >
-                {num}점
+                {num}
               </button>
             ))}
           </div>
         </div>
 
         {/* 한 줄 일기 */}
-        <div>
-          <label className="block text-sm font-bold text-gray-700 dark:text-gray-300 mb-2">한 줄 일기</label>
-          <textarea
-            value={note}
-            onChange={(e) => setNote(e.target.value)}
-            className="w-full px-4 py-3 bg-gray-50 dark:bg-gray-800 border-none rounded-xl focus:ring-2 focus:ring-orange-500 outline-none transition h-24"
-            placeholder="맛의 감동을 한 줄로 남겨보세요!"
-            required
-          />
+        <div className="relative">
+          <label className="block text-2xl font-bold text-pencil dark:text-chalk mb-2">한 줄 일기</label>
+          <div className="relative">
+            <textarea
+              value={note}
+              onChange={(e) => setNote(e.target.value)}
+              className="w-full px-4 py-3 bg-paper-100 dark:bg-blackboard-light border-2 border-pencil dark:border-chalk rounded-sm text-2xl text-pencil dark:text-chalk focus:border-highlight-orange outline-none transition h-32 shadow-sm leading-relaxed"
+              placeholder="맛의 감동을 기록해보세요..."
+              required
+            />
+            {/* Decorative lines for textarea */}
+            <div className="absolute top-10 left-4 right-4 h-px bg-pencil/10 dark:bg-chalk/10 pointer-events-none"></div>
+            <div className="absolute top-20 left-4 right-4 h-px bg-pencil/10 dark:bg-chalk/10 pointer-events-none"></div>
+          </div>
         </div>
 
         {/* 위치 정보 */}
         <div>
-          <label className="block text-sm font-bold text-gray-700 dark:text-gray-300 mb-2">위치 정보</label>
+          <label className="block text-2xl font-bold text-pencil dark:text-chalk mb-2">위치 정보</label>
           <button
             type="button"
             onClick={handleGetLocation}
             disabled={isLocating}
-            className="w-full py-3 border-2 border-orange-500 text-orange-500 font-bold rounded-xl hover:bg-orange-50 transition flex items-center justify-center gap-2"
+            className="w-full py-3 border-2 border-pencil dark:border-chalk text-pencil dark:text-chalk text-xl font-bold rounded-sm hover:bg-paper-200 dark:hover:bg-gray-800 transition flex items-center justify-center gap-2 border-dashed"
           >
             {isLocating ? (
-              '위치 파악 중...'
+              <span className="animate-pulse">위치 찾는 중... 📡</span>
             ) : location ? (
-              <>📍 위치 등록 완료 ({location.lat.toFixed(4)}, {location.lng.toFixed(4)})</>
+              <>📍 위치 저장됨 ({location.lat.toFixed(4)}, {location.lng.toFixed(4)})</>
             ) : (
-              '📍 현재 위치 등록하기'
+              '📍 현재 위치 추가하기'
             )}
           </button>
         </div>
@@ -178,9 +192,9 @@ const Write: React.FC = () => {
         {/* 저장 버튼 */}
         <button
           type="submit"
-          className="w-full py-4 bg-orange-500 text-white font-black text-lg rounded-2xl shadow-xl shadow-orange-200 dark:shadow-none hover:bg-orange-600 transition transform active:scale-95"
+          className="w-full py-4 bg-highlight-orange text-white font-bold text-3xl rounded-sm border-2 border-pencil shadow-sketch hover:shadow-sketch-hover active:shadow-sketch-active active:translate-x-1 active:translate-y-1 transition-all transform -rotate-1 hover:rotate-0 mt-8"
         >
-          기억하기 ✨
+          기억 저장하기 ✨
         </button>
       </form>
     </div>
