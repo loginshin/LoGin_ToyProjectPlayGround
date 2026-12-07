@@ -1,0 +1,18 @@
+{
+  "permissions": {
+    "allow": [
+      "PowerShell(cd C:\\\\workspace\\\\GitHub\\\\ShortBreaker; .\\\\gradlew.bat :app:assembleDebug --no-daemon 2>&1 | Where-Object { $_ -match \"BUILD|warning|error|FAILED|Task :app:compile\" })",
+      "PowerShell(cd C:\\\\workspace\\\\GitHub\\\\ShortBreaker; .\\\\gradlew.bat :app:assembleDebug --no-daemon 2>&1 | Where-Object { $_ -match \"BUILD|error:|warning:|compileDebug|FAILED\" })",
+      "PowerShell(cd C:\\\\workspace\\\\GitHub\\\\ShortBreaker; .\\\\gradlew.bat :app:assembleDebug --no-daemon 2>&1 | Where-Object { $_ -match \"BUILD|error:|warning:|compileDebug|FAILED|Exception\" })",
+      "Bash(.\\\\gradlew.bat :app:assembleDebug *)",
+      "PowerShell(.\\\\gradlew.bat :app:assembleDebug 2>&1)",
+      "PowerShell(cmd /c \"where java\" ; $env:JAVA_HOME ; cmd /c \"java -version 2>&1\")",
+      "PowerShell(cmd /c \"\"\"C:\\\\java\\\\jdk17\\\\bin\\\\java.exe\"\" -version 2>&1\")",
+      "PowerShell(Get-ChildItem -Path \"C:\\\\workspace\\\\GitHub\\\\ShortBreaker\" -Recurse -Directory | Select-Object -First 30 | ForEach-Object { $_.FullName })",
+      "PowerShell(Get-ChildItem -Path \"C:\\\\workspace\\\\GitHub\\\\ShortBreaker\" -Depth 1 | Select-Object Name, @{Name=\"Type\"; Expression={if \\($_.PSIsContainer\\) {\"Folder\"} else {\"File\"}}} | Format-Table -AutoSize)",
+      "PowerShell(Get-ChildItem -Path \"C:\\\\workspace\\\\GitHub\\\\ShortBreaker\\\\app\\\\src\\\\main\\\\res\" -Directory | ForEach-Object { $_.Name })",
+      "PowerShell(Get-ChildItem -Path \"C:\\\\workspace\\\\GitHub\\\\ShortBreaker\\\\app\\\\src\\\\main\\\\java\\\\com\\\\example\\\\shortbraker\" -Recurse -File | ForEach-Object { $_.FullName } | Sort-Object)",
+      "Bash(./gradlew assembleDebug)"
+    ]
+  }
+}
